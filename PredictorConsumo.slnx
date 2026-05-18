@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PredictorConsumo.Core/PredictorConsumo.Core.csproj" />
+  <Project Path="PredictorConsumo.Web/PredictorConsumo.Web.csproj" />
+</Solution>

@@ -55,6 +55,8 @@ public class HomeController : Controller
 
         PredictionResultDto result = activeAlgorithm.Predict(requestDto);
 
+        model.Result = result;
+        return View(model);
     }
 
     //Helper 

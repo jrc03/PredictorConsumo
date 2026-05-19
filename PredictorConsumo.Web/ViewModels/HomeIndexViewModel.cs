@@ -9,7 +9,7 @@ namespace PredictorConsumo.Web.ViewModels
 {
     public class HomeIndexViewModel
     {
-        [MonthlyInputValidation(ErrorMessage = "Please enter exactly 12 monthly consumption values, separated by commas.")]
+        [MonthlyInputValidation(ErrorMessage = "Por favor ingrese los 12 valores de consumo mensual.")]
         public string[] MonthlyConsumption { get; set; } = new string[12];
 
         public PredictionResultDto? Result { get; set; }

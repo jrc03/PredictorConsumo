@@ -1,8 +1,165 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@model PredictorConsumo.Web.ViewModels.HomeIndexViewModel
+@using PredictorConsumo.Core.Enums
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<div class="container mt-4">
+    <h2 class="mb-4">Predictor de Consumo - <span class="text-primary">@Model.ActiveModeDisplay</span></h2>
+
+    <form asp-controller="Home" asp-action="Index" method="post" class="card p-4 shadow-sm">
+
+        <h4 class="mb-3 text-muted">Historial de Consumo Eléctrico (Últimos 12 Meses)</h4>
+
+        <div asp-validation-summary="All" class="text-danger fw-bold mb-3"></div>
+
+        <div class="row g-3">
+            @for (int i = 0; i < 12; i++)
+            {
+                <div class="col-md-4 col-sm-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label fw-bold">Mes @(i + 1)</label>
+
+                        <input asp-for="MonthlyConsumption[i]" type="number" step="0.01" class="form-control"
+                               placeholder="0.00" />
+
+                        <span asp-validation-for="MonthlyConsumption[i]" class="text-danger small"></span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="mt-4 text-end">
+            <button type="submit" class="btn btn-primary px-4 lg">Calcular predicción</button>
+        </div>
+    </form>
+
+    @if (Model.Result != null)
+    {
+        var trendLabel = Model.Result.Trend switch
+        {
+            MarketTrend.Bullish => "Alcista",
+            MarketTrend.Bearish => "Bajista",
+            _ => "Estable"
+        };
+        var trendClass = Model.Result.Trend switch
+        {
+            MarketTrend.Bullish => "text-success",
+            MarketTrend.Bearish => "text-danger",
+            _ => "text-muted"
+        };
+
+        <div class="mt-4">
+            <h5 class="text-secondary mb-3">Resultado de la Predicción</h5>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="text-muted">Consumo estimado</div>
+                            <div class="fs-4 fw-bold">@Model.Result.PredictedConsumption.ToString("F2")</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted">Tendencia</div>
+                            <div class="fs-5 fw-bold @trendClass">@trendLabel</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.Result.Message))
+                        {
+                            <div class="col-md-4">
+                                <div class="text-muted">Detalle</div>
+                                <div>@Model.Result.Message</div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.Result.CalculatedAverage.HasValue ||
+                         Model.Result.Slope.HasValue ||
+                         Model.Result.GeneralAverageVariation.HasValue ||
+                         Model.Result.TotalIncreases.HasValue ||
+                         Model.Result.TotalDecreases.HasValue ||
+                         Model.Result.TotalStableMonths.HasValue)
+                    {
+                        <hr class="my-3" />
+                        <div class="row g-3">
+                            @if (Model.Result.CalculatedAverage.HasValue)
+                            {
+                                <div class="col-md-4">
+                                    <div class="text-muted">Promedio calculado</div>
+                                    <div class="fw-semibold">@Model.Result.CalculatedAverage.Value.ToString("F2")</div>
+                                </div>
+                            }
+                            @if (Model.Result.Slope.HasValue)
+                            {
+                                <div class="col-md-4">
+                                    <div class="text-muted">Pendiente (m)</div>
+                                    <div class="fw-semibold">@Model.Result.Slope.Value.ToString("F4")</div>
+                                </div>
+                            }
+                            @if (Model.Result.GeneralAverageVariation.HasValue)
+                            {
+                                <div class="col-md-4">
+                                    <div class="text-muted">Variación promedio</div>
+                                    <div class="fw-semibold">@Model.Result.GeneralAverageVariation.Value.ToString("F2")%</div>
+                                </div>
+                            }
+                            @if (Model.Result.TotalIncreases.HasValue)
+                            {
+                                <div class="col-md-4">
+                                    <div class="text-muted">Meses en aumento</div>
+                                    <div class="fw-semibold">@Model.Result.TotalIncreases</div>
+                                </div>
+                            }
+                            @if (Model.Result.TotalDecreases.HasValue)
+                            {
+                                <div class="col-md-4">
+                                    <div class="text-muted">Meses en descenso</div>
+                                    <div class="fw-semibold">@Model.Result.TotalDecreases</div>
+                                </div>
+                            }
+                            @if (Model.Result.TotalStableMonths.HasValue)
+                            {
+                                <div class="col-md-4">
+                                    <div class="text-muted">Meses estables</div>
+                                    <div class="fw-semibold">@Model.Result.TotalStableMonths</div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Result.MonthlyVariations != null)
+        {
+            <div class="mt-4">
+                <h5 class="text-secondary mb-3">Historial de Variación Porcentual</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Intervalo del Periodo</th>
+                                <th>Porcentaje de Cambio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var kvp in Model.Result.MonthlyVariations)
+                            {
+                                <tr>
+                                    <td class="fw-bold">Mes @kvp.Key</td>
+                                    <td>
+                                        @if (kvp.Value.HasValue)
+                                        {
+                                            <span
+                                                class="@(kvp.Value.Value > 0 ? "text-success fw-bold" : kvp.Value.Value < 0 ? "text-danger fw-bold" : "text-muted")">
+                                                @kvp.Value.Value.ToString("F2")%
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">n/a</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }

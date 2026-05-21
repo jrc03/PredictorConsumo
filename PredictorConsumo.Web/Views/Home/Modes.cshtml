@@ -1,0 +1,29 @@
+@using PredictorConsumo.Core.Enums
+@model PredictorConsumo.Web.ViewModels.ModesViewModel
+
+<div class="container mt-4">
+    <h2 class="mb-4">Predictor de Consumo - Modos de Predicción</h2>
+
+    <div class="card p-4 shadow-sm">
+        <h4 class="mb-3 text-muted">Selecciona el modo de predicción</h4>
+
+        <form asp-controller="Home" asp-action="Modes" method="post" class="card p-4 shadow-sm">
+            <select asp-for="SelectedMode" class="form-select form-select-lg mb-4">
+                @foreach (var m in Enum.GetValues(typeof(PredictionMode)).Cast<PredictionMode>())
+                {
+                    <option value="@m">
+                        @Html.Raw(m == PredictionMode.SimpleMovingAverage ? "Promedio Móvil Simple (SMA)" :
+                                  m == PredictionMode.LinearRegression ? "Regresión Lineal" :
+                                  m == PredictionMode.PercentageVariation ? "Variación Porcentual" :
+                                  "Detección de Tendencia")
+                    </option>
+                }
+
+            </select>
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary px-4 lg">Guardar Configuración</button>
+            </div>
+        </form>
+
+    </div>
+</div>

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
+using PredictorConsumo.Core;
 using PredictorConsumo.Core.DTOs;
 using PredictorConsumo.Core.Enums;
 using PredictorConsumo.Core.Interfaces;
@@ -16,6 +17,7 @@ public class HomeController : Controller
 
     public HomeController(IEnumerable<IPredictionAlgorithm> algorithms, IAppStateService appStateService)
     {
+        AlgorithmTest.RunTests(); // Run algorithm tests at startup to ensure correctness
         _algorithms = algorithms;
         _appStateService = appStateService;
     }
@@ -77,4 +79,25 @@ public class HomeController : Controller
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
+
+    [HttpGet]
+    public IActionResult Modes()
+    {
+        var model = new ModesViewModel
+        {
+            SelectedMode = _appStateService.CurrentMode
+        };
+        return View(model);
+    }
+
+    [HttpPost]
+    public IActionResult Modes(ModesViewModel model)
+    {
+        if(!ModelState.IsValid)
+        return View(model);
+        
+        _appStateService.CurrentMode = model.SelectedMode;
+        return RedirectToAction("Index");
+    }
+
 }
